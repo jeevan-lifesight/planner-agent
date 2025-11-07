@@ -1,36 +1,130 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Scenario Chat Planner
 
-## Getting Started
+A production-ready Next.js application for creating forecasting scenarios through natural language chat. This app allows users to interact with an AI to plan marketing budgets and optimize channel allocations.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Natural Language Processing**: Chat with AI to create scenarios using plain English
+- **Dynamic Channel Management**: Automatically fetches available channels from the API
+- **Risk Profile Management**: Support for aggressive, moderate, conservative, and manual risk profiles
+- **Flexible Period Selection**: Support for various time periods (month, quarter, custom ranges)
+- **Real-time Validation**: Interactive clarification forms for missing parameters
+- **Visual Results**: Tables and charts showing scenario comparisons
+- **Channel Overrides**: Manual per-channel constraints and inclusions/exclusions
+
+## Tech Stack
+
+- **Frontend**: Next.js 14+ (App Router), TypeScript, TailwindCSS
+- **UI Components**: shadcn/ui, lucide-react
+- **Charts**: Recharts
+- **Validation**: Zod
+- **HTTP Client**: Axios
+- **Testing**: Vitest, Testing Library
+- **AI**: OpenAI (function-calling / JSON mode)
+
+## Environment Variables
+
+Create a `.env.local` file with the following variables:
+
+```env
+# OpenAI Configuration
+OPENAI_API_KEY=your_openai_api_key_here
+
+# Planning API Configuration
+PLANNING_API_BASE=https://your-planning-api-base-url.com
+
+# Optional Default MMM Request ID
+OPTIONAL_DEFAULT_MMM_REQUEST_ID=5384202129244160
+
+# Channel Key Strategy
+CHANNEL_KEY_STRATEGY=auto
+
+# Channel Key Overrides (JSON map for specific field name mappings)
+CHANNEL_KEY_OVERRIDES_JSON={"Google":"Google_spend","Meta":"facebook_spend","Microsoft Ads":"microsoft_ads_spend"}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Installation
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Clone the repository
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Set up environment variables
+4. Run the development server:
+   ```bash
+   npm run dev
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Usage
 
-## Learn More
+1. **Start a Chat**: Type natural language requests like:
+   - "Conservative Q3 2024 €150k; exclude Outbrain"
+   - "Last two months aggressive €250k; focus Google + FB"
 
-To learn more about Next.js, take a look at the following resources:
+2. **Provide Clarifications**: If needed, the app will prompt for missing information
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. **View Results**: See tables and charts comparing current, default optimized, and scenario budgets
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## API Endpoints
 
-## Deploy on Vercel
+- `POST /api/nl/parse` - Parse natural language into structured intent
+- `POST /api/scenario/apply` - Apply scenario with validation and optimization
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Testing
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Run tests with:
+```bash
+npm test
+```
+
+## Project Structure
+
+```
+src/
+├── app/                    # Next.js App Router
+│   ├── api/               # API routes
+│   └── page.tsx           # Main page
+├── components/            # React components
+│   ├── ui/               # shadcn/ui components
+│   ├── ChatPane.tsx      # Chat interface
+│   ├── ParamTray.tsx     # Parameter display
+│   ├── ClarificationForm.tsx # Form for missing params
+│   └── ScenarioView.tsx  # Results display
+├── lib/                  # Core utilities
+│   ├── types.ts          # TypeScript types
+│   ├── validation.ts     # Zod schemas
+│   ├── dates.ts          # Date utilities
+│   └── utils.ts          # General utilities
+└── server/               # Server-side logic
+    ├── adapter.ts        # API adapter
+    └── nl.ts            # Natural language processing
+```
+
+## Business Rules
+
+### Risk Profiles
+- **Aggressive**: low=0.01, high=4.99
+- **Moderate**: low=0.50, high=2.00
+- **Conservative**: low=0.75, high=1.50
+- **Manual**: per-channel user-provided constraints
+
+### Period Mapping
+- month → "month"
+- two_months → "two months"
+- quarter → "quarter"
+- six_months → "six months"
+- nine_months → "nine months"
+- twelve_months → "twelve months"
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
+
+## License
+
+MIT
